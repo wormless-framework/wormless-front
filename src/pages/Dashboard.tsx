@@ -75,27 +75,22 @@ export function Dashboard() {
       )
     },
     {
-      header: 'Severidade',
+     header: 'Status',
       accessor: (row) => {
-        if (!row.severidade) return <span className="text-gray-600">-</span>;
-        
-        let colorClass = 'text-gray-500';
-        
-        if (row.severidade === 'CRITICA' || row.severidade === 'ALTA') {
-          colorClass = 'text-red-500';
-        } else if (row.severidade === 'MEDIA') {
-          colorClass = 'text-yellow-500';
-        } else if (row.severidade === 'BAIXA') {
-          colorClass = 'text-wl-lime';
-        }
+        const statusStyle =
+          row.status === 'CONCLUIDO'
+            ? 'bg-wl-lime/20 text-wl-lime'
+            : row.status === 'REJEITADO' || row.status === 'ERRO'
+              ? 'bg-red-500/20 text-red-500'
+              : 'bg-gray-800 text-gray-400';
 
         return (
-          <span className={`font-bold ${colorClass}`}>
-            {row.severidade}
+          <span className={`text-xs px-2 py-1 uppercase font-tech tracking-widest ${statusStyle}`}>
+            {row.status}
           </span>
         );
       }
-    },
+     },
     {
       header: 'Ação',
       className: 'text-right',

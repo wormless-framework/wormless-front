@@ -5,10 +5,13 @@ import { SeverityBadge } from '../components/SeverityBadge';
 import { EvidenceCard } from '../components/EvidenceCard';
 import { FalsoPositivoModal } from '../components/FalsoPositivoModal';
 import { getUserIdFromToken } from '../api/auth';
+import { useAuth } from '../context/AuthContext';
 
 export function RelatorioDetalhado() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { role } = useAuth();
+  const isSoc = role === 'SOC_ANALYST' || role === 'SOC_ADMIN';
 
   const [relatorio, setRelatorio] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -27,7 +30,10 @@ export function RelatorioDetalhado() {
     const fetchRelatorio = async () => {
       try {
         const token = localStorage.getItem('token');
-        const response = await fetch(`http://localhost:8080/relatorios/${id}`, {
+        const endpoint = isSoc
+          ? `http://localhost:8080/relatorios/analise/${id}`
+          : `http://localhost:8080/me/relatorios/analise/${id}`;
+        const response = await fetch(endpoint, {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         if (!response.ok) throw new Error('Falha ao carregar o relatório.');
@@ -39,9 +45,10 @@ export function RelatorioDetalhado() {
       }
     };
     fetchRelatorio();
-  }, [id]);
+  }, [id, isSoc]);
 
   useEffect(() => {
+    if (!isSoc) return;
     const fetchRegras = async () => {
       try {
         const token = localStorage.getItem('token');
@@ -56,7 +63,7 @@ export function RelatorioDetalhado() {
       }
     };
     fetchRegras();
-  }, []);
+  }, [isSoc]);
 
   if (loading) return <div className="text-wl-lime p-8 font-orbitron text-xl animate-pulse">A descodificar relatório forense...</div>;
   if (error) return <div className="text-red-500 p-8 font-tech text-xl border border-red-500 bg-red-900/20">{error}</div>;

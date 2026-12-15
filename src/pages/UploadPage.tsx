@@ -179,11 +179,11 @@ export function UploadPage() {
       {activeTab === 'arquivo' && (
         <div className={`animate-fade-in ${isUploadingFile ? "opacity-50 pointer-events-none" : ""}`}>
           <Dropzone 
-            id="sandbox-pdf-upload"
+            id="sandbox-file-upload"
             title="Enviar Artefato"
             subtitle=""
-            hint="Apenas ficheiros PDF (Max 100MB)"
-            accept=".pdf,application/pdf"
+            hint="Max 100MB"
+            accept=".pdf,.doc,.exe,.zip"
             icon={<DataFileIcon />}
             onFileSelect={handleUploadFile}
           />

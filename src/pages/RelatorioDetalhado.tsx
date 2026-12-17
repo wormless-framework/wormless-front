@@ -86,7 +86,15 @@ export function RelatorioDetalhado() {
   }, [isSoc]);
 
   if (loading) return <div className="text-wl-lime p-8 font-orbitron text-xl animate-pulse">A descodificar relatório forense...</div>;
-  if (error) return <div className="text-red-500 p-8 font-tech text-xl border border-red-500 bg-red-900/20">{error}</div>;
+  if (error) return (
+    <div className="w-full max-w-5xl mx-auto flex flex-col gap-6">
+      {/* O veredito já recebido continua visível mesmo sem o relatório da IA. */}
+      {analise?.veredito && (
+        <VereditoCard decisao={analise.veredito} justificativa={analise.justificativaVeredito} />
+      )}
+      <div className="text-red-500 p-8 font-tech text-xl border border-red-500 bg-red-900/20">{error}</div>
+    </div>
+  );
   if (!relatorio) return null;
 
   const ameaca = relatorio.indicadores?.[0]?.ameaca;

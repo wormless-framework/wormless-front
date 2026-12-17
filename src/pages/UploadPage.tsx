@@ -61,7 +61,8 @@ export function UploadPage() {
          return;
       }
       
-      navigate(`/relatorio/${idCorreto}`);
+      // A resposta já traz o veredito: o relatório o exibe sem nova requisição.
+      navigate(`/relatorio/${idCorreto}`, { state: { analise: data } });
     } catch (error) {
       console.error("Erro ao validar arquivo:", error);
       alert("Ocorreu um erro ao enviar o arquivo.");
@@ -99,8 +100,9 @@ export function UploadPage() {
          return;
       }
       
-      navigate(`/relatorio/${idCorreto}`);
-      
+      // Deep-scan não tem dono na API: o veredito só chega ao relatório por aqui.
+      navigate(`/relatorio/${idCorreto}`, { state: { analise: data } });
+
     } catch (error) {
       console.error("Erro no Deep Scan:", error);
       alert("Ocorreu um erro ao executar a análise profunda.");

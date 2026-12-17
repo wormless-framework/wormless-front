@@ -1,17 +1,26 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { SeverityBadge } from '../components/SeverityBadge';
 import { EvidenceCard } from '../components/EvidenceCard';
 import { FalsoPositivoModal } from '../components/FalsoPositivoModal';
+import { VereditoCard } from '../components/VereditoCard';
 import { getUserIdFromToken } from '../api/auth';
+import { buscarResultadoAnalise, type ResultadoAnalise } from '../api/analise';
 import { useAuth } from '../context/AuthContext';
 
 export function RelatorioDetalhado() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const { role } = useAuth();
   const isSoc = role === 'SOC_ANALYST' || role === 'SOC_ADMIN';
+
+  // Vindo do upload ou do deep-scan, a resposta da análise chega pela navegação.
+  const analiseRecebida = (location.state as { analise?: ResultadoAnalise } | null)?.analise;
+  const [analise, setAnalise] = useState<ResultadoAnalise | null>(
+    analiseRecebida && String(analiseRecebida.analiseId) === id ? analiseRecebida : null
+  );
 
   const [relatorio, setRelatorio] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -47,6 +56,17 @@ export function RelatorioDetalhado() {
     fetchRelatorio();
   }, [id, isSoc]);
 
+  // Aberto por link (dashboard, histórico), busca o veredito na API. Ela só o
+  // devolve para análises do próprio usuário; nos outros casos o card não aparece.
+  useEffect(() => {
+    if (!id || id === 'undefined' || String(analise?.analiseId) === id) return;
+    let ativo = true;
+    buscarResultadoAnalise(id)
+      .then((resultado) => { if (ativo) setAnalise(resultado); })
+      .catch(() => { if (ativo) setAnalise(null); });
+    return () => { ativo = false; };
+  }, [id, analise?.analiseId]);
+
   useEffect(() => {
     if (!isSoc) return;
     const fetchRegras = async () => {
@@ -66,7 +86,15 @@ export function RelatorioDetalhado() {
   }, [isSoc]);
 
   if (loading) return <div className="text-wl-lime p-8 font-orbitron text-xl animate-pulse">A descodificar relatório forense...</div>;
-  if (error) return <div className="text-red-500 p-8 font-tech text-xl border border-red-500 bg-red-900/20">{error}</div>;
+  if (error) return (
+    <div className="w-full max-w-5xl mx-auto flex flex-col gap-6">
+      {/* O veredito já recebido continua visível mesmo sem o relatório da IA. */}
+      {analise?.veredito && (
+        <VereditoCard decisao={analise.veredito} justificativa={analise.justificativaVeredito} />
+      )}
+      <div className="text-red-500 p-8 font-tech text-xl border border-red-500 bg-red-900/20">{error}</div>
+    </div>
+  );
   if (!relatorio) return null;
 
   const ameaca = relatorio.indicadores?.[0]?.ameaca;
@@ -122,6 +150,10 @@ export function RelatorioDetalhado() {
         </div>
         <SeverityBadge severity={relatorio.severidadeGeral} />
       </header>
+
+      {analise?.veredito && (
+        <VereditoCard decisao={analise.veredito} justificativa={analise.justificativaVeredito} />
+      )}
 
       <section className="bg-wl-surface p-6 border-l-4 border-wl-lime">
         <h2 className="text-wl-lime font-orbitron text-xl mb-2 uppercase">Resumo da IA</h2>
